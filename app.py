@@ -7,9 +7,10 @@ from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import NoSuchElementException, TimeoutException, ElementClickInterceptedException
 from webdriver_manager.firefox import GeckoDriverManager
 import re
+import time
 
 def process_clue(s):
     clean_s = re.sub(r'<[^>]+>', '', s)
@@ -28,6 +29,9 @@ def get_driver():
 
 # Keep text only
 def get_clues():
+    driver = None
+    minute_cryptic_output_list = []
+    dc2 = []
     try:
         driver = get_driver()
         driver.get("https://www.minutecryptic.com")
@@ -38,7 +42,10 @@ def get_clues():
             not_now = WebDriverWait(driver, 3).until(
                 EC.element_to_be_clickable((By.XPATH, "//button[.//p[contains(text(), 'not now')]]"))
             )
-            not_now.click()
+            try:
+                not_now.click()
+            except ElementClickInterceptedException:
+                driver.execute_script("arguments[0].click();", not_now)
         except (NoSuchElementException, TimeoutException):
             pass
 
@@ -46,7 +53,14 @@ def get_clues():
         play_btn = wait.until(
             EC.element_to_be_clickable((By.CSS_SELECTOR, "button.bg-mc-pink"))
         )
-        play_btn.click()
+        # A consent banner can overlay the play button and intercept the click
+        driver.execute_script(
+            "var b = document.getElementById('consentBanner'); if (b) b.remove();"
+        )
+        try:
+            play_btn.click()
+        except ElementClickInterceptedException:
+            driver.execute_script("arguments[0].click();", play_btn)
 
         # 3. Click the main "Hints" entry button
         hint_button = wait.until(
@@ -134,7 +148,10 @@ def get_clues():
             button = wait.until(EC.presence_of_element_located(button_locator))
             if not button.is_enabled() or button.get_attribute("disabled") is not None:
                 break
-            button.click()
+            try:
+                button.click()
+            except ElementClickInterceptedException:
+                driver.execute_script("arguments[0].click();", button)
             c+=1
         dh1="no hint"
         dh2="no hint"
@@ -168,7 +185,10 @@ def get_clues():
             button = wait.until(EC.presence_of_element_located(button_locator2))
             if not button.is_enabled() or button.get_attribute("disabled") is not None:
                 break
-            button.click()
+            try:
+                button.click()
+            except ElementClickInterceptedException:
+                driver.execute_script("arguments[0].click();", button)
         letter_buttons = driver.find_elements(
             By.CSS_SELECTOR, "div.rounded-\\[var\\(--radius-md\\)\\] button"
         )
