@@ -195,22 +195,8 @@ def get_clues():
         word = "".join([btn.text.strip().lower() for btn in letter_buttons if btn.text.strip()])
         dc2 = [word, dq, "https://dailycryptic.co/play/daily", dh1, dh2, dh3, dh4]
         
-        #dailylogic
-        urlday = 'https://btulehndzikuesmrzmhd.supabase.co/functions/v1/get-server-day'
-        payload={}
-        response = requests.post(urlday, json=payload)
-        data = response.json()['day']
-        url = "https://btulehndzikuesmrzmhd.supabase.co/functions/v1/get-daily-puzzle"
-        payload = {
-            "type": "logic",
-            "day": response.json()['day']
-        }
-        response = requests.post(url, json=payload)
-        data = response.json()
-        dlq=data['puzzle']['latex'].replace("\n","(dlnewline)")
-        dl=[dlq]
         driver.quit()
-        return (' ()minc() '.join(minute_cryptic_output_list)+' ()big() '+' ()dc() '.join(dc2)+' ()big() '+' ()dl() '.join(dl))
+        return (' ()minc() '.join(minute_cryptic_output_list)+' ()big() '+' ()dc() '.join(dc2))
     except Exception as e:
         st.write(f"DEBUG:INIT_DRIVER:ERROR:{e}")
         st.text(' ()minc() '.join(minute_cryptic_output_list)+' ()big() '+' ()dc() '.join(dc2))
